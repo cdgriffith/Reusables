@@ -355,26 +355,20 @@ def retry_it(
             msg = raised_message if raised_message else "Max retries exceeded for function '{func}'"
             if not raised_message:
                 msg = _add_args(msg, *args, **kwargs)
-            try:
-                result = func(*args, **kwargs)
-            except exceptions:
-                if tries:
-                    if wait:
-                        time.sleep(wait)
-                    return retry_it(exceptions=exceptions, tries=tries - 1, handler=handler, wait=wait)(func)(
-                        *args, **kwargs
-                    )
-                if raised_exception:
-                    exc = raised_exception(msg.format(func=func.__name__, args=args, kwargs=kwargs))
-                    exc.__cause__ = None
-                    raise exc
-            else:
-                if handler:
-                    if not handler(result):
-                        return retry_it(exceptions=exceptions, tries=tries - 1, handler=handler, wait=wait)(func)(
-                            *args, **kwargs
-                        )
-                return result
+            attempts = max(tries, 0) + 1
+            for attempt in range(attempts):
+                try:
+                    result = func(*args, **kwargs)
+                except exceptions:
+                    pass
+                else:
+                    if not handler or handler(result):
+                        return result
+                if wait and attempt < attempts - 1:
+                    time.sleep(wait)
+
+            if raised_exception:
+                raise raised_exception(msg.format(func=func.__name__, args=args, kwargs=kwargs)) from None
 
         return wrapper
 
