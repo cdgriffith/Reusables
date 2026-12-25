@@ -220,7 +220,7 @@ def int_to_words(number, european=False):
             return tens(n[1:])
         else:
             t = tens(n[1:])
-            return "{0} hundred {1}".format(_numbers[n[0]], "" if not t else t)
+            return "{0} hundred {1}".format(_numbers[n[0]], t).strip()
 
     def comma_separated(list_of_strings):
         if len(list_of_strings) > 1:
