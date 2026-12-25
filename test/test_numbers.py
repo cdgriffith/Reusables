@@ -187,6 +187,10 @@ class TestNumbers(BaseTestClass):
         for pair in numbers_list:
             assert reusables.int_to_words(pair[0]) == pair[1], "Couldn't translate {0}".format(pair[0])
 
+    def test_int_to_words_whole_hundreds(self):
+        assert reusables.int_to_words(100) == "one hundred"
+        assert reusables.int_to_words(100000) == "one hundred thousand"
+
     def test_bad_ints_to_words(self):
         try:
             reusables.int_to_words("ABC")
