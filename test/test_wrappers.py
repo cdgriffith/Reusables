@@ -149,6 +149,23 @@ class TestWrappers(BaseTestClass):
 
         os.remove(os.path.join("out.log"))
 
+    def test_retry_it_keeps_exception_and_stops_on_handler(self):
+        calls = []
+
+        @retry_it(tries=2, raised_exception=KeyError, raised_message="gave up on {func}")
+        def fails():
+            raise ValueError
+
+        @retry_it(tries=2, handler=lambda result: False)
+        def rejected():
+            calls.append(1)
+
+        with self.assertRaisesRegex(KeyError, "gave up on fails"):
+            fails()
+        with self.assertRaises(ReusablesError):
+            rejected()
+        assert len(calls) == 3
+
     def test_retry_it(self):
         @retry_it()
         def a():
